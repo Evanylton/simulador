@@ -163,7 +163,7 @@ ${a.modelo?group("cor","Cor do aparelho",!!a.cor,cores()):""}</div>`},
 ()=>`<h1>Acessórios originais</h1><div class="question-surface">${group("caixa","Caixa original",!!S.a.caixa,`<div class="segments">${opt("caixa","sim","Sim")}${opt("caixa","nao","Não")}</div>`)}${group("cabo","Cabo original",!!S.a.cabo,`<div class="segments">${opt("cabo","sim","Sim")}${opt("cabo","nao","Não")}</div>`)}</div>`];
 const quando=d=>{d=d||new Date();const z=n=>String(n).padStart(2,"0");return z(d.getDate())+"/"+z(d.getMonth()+1)+"/"+d.getFullYear()+" às "+z(d.getHours())+":"+z(d.getMinutes())};
 function fatores(a,r){const m=marcas(a),acc=a.caixa==="sim"&&a.cabo==="sim"?"Caixa e cabo originais":a.caixa==="sim"?"Caixa original, sem cabo original":a.cabo==="sim"?"Cabo original, sem caixa original":"Sem caixa e sem cabo originais";
- return [a.orig==="outra"?"Bateria substituída em outra assistência":r.bat>0?"Bateria em ótima saúde":r.bat<0?"Bateria com saúde baixa":"Bateria com saúde dentro do esperado",m.length?"Marcas de uso forte ou aparente: "+lista(m):"Aparelho em bom estado de conservação",acc]}
+ return [a.orig==="outra"?"Bateria substituída em outra assistência":r.bat>0?"Bateria original Apple em ótima saúde":r.bat<0?"Bateria com saúde baixa":"Bateria com saúde dentro do esperado",m.length?"Marcas de uso forte ou aparente: "+lista(m):"Aparelho em bom estado de conservação",acc]}
 // gera a imagem (PNG) do resultado, desenhada em canvas, sem bibliotecas externas
 async function makeImg(){
  const a={...S.a},when=S.when,r=avaliar(a);if(!["ok","presencial","inelegivel"].includes(r.s))return null;

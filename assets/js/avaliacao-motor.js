@@ -9,7 +9,7 @@ function avaliar(a,C=CONFIG){
  if(!acc||!["orig","myfix","outra"].includes(a.orig)||!/^[0-9]{1,3}$/.test(String(a.saude))||Number(a.saude)>100||!["sim","nao"].includes(a.caixa)||!["sim","nao"].includes(a.cabo)||![a.tela,a.traseira,a.laterais].every(x=>["ok","fortes"].includes(x))||!(CORES[a.modelo]||[]).includes(a.cor))return{s:"erro",msg:"Respostas inválidas ou incompletas."};
  let v=p,bat=0;
  if(a.orig==="outra")bat=-bc;
- else{const h=+a.saude;bat=h>=C.bateria.bonusMin?C.bateria.bonus:h>=C.bateria.neutroMin?0:-bc}
+ else{const h=+a.saude;bat=h<C.bateria.neutroMin?-bc:a.orig==="orig"&&h>=C.bateria.bonusMin?C.bateria.bonus:0}
  v+=bat;
  const nM=[a.tela,a.traseira,a.laterais].filter(x=>x==="fortes").length;if(nM)v-=C.descMarcas+(nM-1)*C.descMarcasExtra;
  v-=(C.cor[a.modelo]||{})[a.cor]||0;
