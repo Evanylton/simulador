@@ -1,246 +1,189 @@
-/* Dados comerciais: valores-base líquidos atualizados com as margens vigentes.
- * A base já incorpora margem e reserva; não publique as planilhas no GitHub Pages.
- * Os valores de base e ajustes são públicos em um site estático. */
-const CONFIG={whatsapp:WHATSAPP,...{
-  "descMarcas": 100,
-  "descMarcasExtra": 50,
-  "bateria": {
-    "bonus": 50,
-    "bonusMin": 95,
-    "neutroMin": 84
-  },
-  "cor": {
-    "17": {
-      "Azul-névoa": 100,
-      "Sálvia": 100,
-      "Lavanda": 50
-    },
-    "16 Plus": {
-      "Rosa": 100,
-      "Verde-acinzentado": 100,
-      "Ultramarino": 100
-    },
-    "16": {
-      "Rosa": 100,
-      "Verde-acinzentado": 100,
-      "Ultramarino": 100
-    },
-    "15 Plus": {
-      "Verde": 150,
-      "Amarelo": 150
-    },
-    "15": {
-      "Verde": 150,
-      "Amarelo": 150
-    },
-    "14 Plus": {
-      "Amarelo": 150,
-      "(PRODUCT)RED": 150
-    },
-    "14": {
-      "Amarelo": 100,
-      "(PRODUCT)RED": 100
-    },
-    "13 Pro Max": {
-      "Verde-alpino": 100
-    },
-    "13 Pro": {
-      "Verde-alpino": 100
-    },
-    "13": {
-      "Verde": 100,
-      "(PRODUCT)RED": 100
-    }
-  },
-  // Ajustes cumulativos por geração. A obrigatoriedade é uma restrição, não um desconto.
-  "acessorios": {
-    "18": {
-      "caixa": {
-        "obrigatoria": true,
-        "sim": 0,
-        "nao": 0
-      },
-      "cabo": {
-        "sim": 0,
-        "nao": 0
-      }
-    },
-    "17": {
-      "caixa": {
-        "obrigatoria": false,
-        "sim": 0,
-        "nao": -100
-      },
-      "cabo": {
-        "sim": 0,
-        "nao": 0
-      }
-    },
-    "16": {
-      "caixa": {
-        "obrigatoria": false,
-        "sim": 50,
-        "nao": -100
-      },
-      "cabo": {
-        "sim": 50,
-        "nao": 0
-      }
-    },
-    "15": {
-      "caixa": {
-        "obrigatoria": false,
-        "sim": 50,
-        "nao": -50
-      },
-      "cabo": {
-        "sim": 50,
-        "nao": 0
-      }
-    },
-    "14": {
-      "caixa": {
-        "obrigatoria": false,
-        "sim": 50,
-        "nao": -50
-      },
-      "cabo": {
-        "sim": 50,
-        "nao": 0
-      }
-    },
-    "13": {
-      "caixa": {
-        "obrigatoria": false,
-        "sim": 50,
-        "nao": -50
-      },
-      "cabo": {
-        "sim": 50,
-        "nao": 0
-      }
-    }
-  }
-}};
-
-// Custo da troca de bateria por modelo.
-const BAT={
-  "17 Pro Max": 500,
-  "17 Pro": 500,
-  "17": 500,
-  "16 Pro Max": 300,
-  "16 Pro": 300,
-  "16 Plus": 300,
-  "16": 300,
-  "15 Pro Max": 300,
-  "15 Pro": 300,
-  "15 Plus": 200,
-  "15": 200,
-  "14 Pro Max": 200,
-  "14 Pro": 200,
-  "14 Plus": 200,
-  "14": 200,
-  "13 Pro Max": 200,
-  "13 Pro": 200,
-  "13": 200
-};
-
-// Valor-base líquido por modelo e armazenamento (GB).
-const BASE={
-  "17 Pro Max": {
-    "256": 6800,
-    "512": 7500,
-    "1024": 7500,
-    "2048": 7500
-  },
-  "17 Pro": {
-    "256": 6100,
-    "512": 6300,
-    "1024": 6300
-  },
-  "17": {
-    "256": 4400,
-    "512": 4900
-  },
-  "16 Pro Max": {
-    "256": 4900,
-    "512": 5300,
-    "1024": 5400
-  },
-  "16 Pro": {
-    "128": 4400,
-    "256": 4600,
-    "512": 4600,
-    "1024": 4600
-  },
-  "16 Plus": {
-    "128": 3900,
-    "256": 4100,
-    "512": 4200
-  },
-  "16": {
-    "128": 3500,
-    "256": 3900,
-    "512": 4000
-  },
-  "15 Pro Max": {
-    "256": 3900,
-    "512": 4200,
-    "1024": 4300
-  },
-  "15 Pro": {
-    "128": 3500,
-    "256": 3700,
-    "512": 3800,
-    "1024": 3900
-  },
-  "15 Plus": {
-    "128": 2800,
-    "256": 3000,
-    "512": 3100
-  },
-  "15": {
-    "128": 2600,
-    "256": 2900,
-    "512": 3100
-  },
-  "14 Pro Max": {
-    "128": 3000,
-    "256": 3200,
-    "512": 3300,
-    "1024": 3300
-  },
-  "14 Pro": {
-    "128": 2800,
-    "256": 3000,
-    "512": 3100,
-    "1024": 3100
-  },
-  "14 Plus": {
-    "128": 2100,
-    "256": 2300,
-    "512": 2400
-  },
-  "14": {
-    "128": 1900,
-    "256": 2100,
-    "512": 2200
-  },
-  "13 Pro Max": {
-    "128": 2500,
-    "256": 2700,
-    "512": 2800,
-    "1024": 2800
-  },
-  "13 Pro": {
-    "128": 2300,
-    "256": 2500,
-    "512": 2600,
-    "1024": 2600
-  },
-  "13": {
-    "128": 1700,
-    "256": 1900,
-    "512": 1900
-  }
-};
+/* MyFix - dados comerciais exportados. Uso interno. */
+const CONFIG={whatsapp:WHATSAPP,descMarcas:100.00,descMarcasExtra:50.00,bateria:{bonus:50.00,bonusMin:95.00,neutroMin:84.00},cor:{},acessorios:{}};
+CONFIG.acessorios['18']={caixa:{obrigatoria:true,sim:0.00,nao:-300.00},cabo:{sim:0.00,nao:0.00}};
+CONFIG.acessorios['17']={caixa:{obrigatoria:false,sim:0.00,nao:-100.00},cabo:{sim:0.00,nao:0.00}};
+CONFIG.acessorios['16']={caixa:{obrigatoria:false,sim:50.00,nao:-100.00},cabo:{sim:50.00,nao:0.00}};
+CONFIG.acessorios['15']={caixa:{obrigatoria:false,sim:50.00,nao:-50.00},cabo:{sim:50.00,nao:0.00}};
+CONFIG.acessorios['14']={caixa:{obrigatoria:false,sim:50.00,nao:-50.00},cabo:{sim:50.00,nao:0.00}};
+CONFIG.acessorios['13']={caixa:{obrigatoria:false,sim:50.00,nao:-50.00},cabo:{sim:50.00,nao:0.00}};
+CONFIG.cor['18 Pro Max']=CONFIG.cor['18 Pro Max']||{};CONFIG.cor['18 Pro Max']['Preto']=0.00;
+CONFIG.cor['18 Pro Max']=CONFIG.cor['18 Pro Max']||{};CONFIG.cor['18 Pro Max']['Prateado']=100.00;
+CONFIG.cor['18 Pro Max']=CONFIG.cor['18 Pro Max']||{};CONFIG.cor['18 Pro Max']['Glacier']=0.00;
+CONFIG.cor['18 Pro Max']=CONFIG.cor['18 Pro Max']||{};CONFIG.cor['18 Pro Max']['Bordô']=0.00;
+CONFIG.cor['18 Pro']=CONFIG.cor['18 Pro']||{};CONFIG.cor['18 Pro']['Preto']=0.00;
+CONFIG.cor['18 Pro']=CONFIG.cor['18 Pro']||{};CONFIG.cor['18 Pro']['Prateado']=0.00;
+CONFIG.cor['18 Pro']=CONFIG.cor['18 Pro']||{};CONFIG.cor['18 Pro']['Glacier']=0.00;
+CONFIG.cor['18 Pro']=CONFIG.cor['18 Pro']||{};CONFIG.cor['18 Pro']['Bordô']=0.00;
+CONFIG.cor['17 Pro Max']=CONFIG.cor['17 Pro Max']||{};CONFIG.cor['17 Pro Max']['Prateado']=0.00;
+CONFIG.cor['17 Pro Max']=CONFIG.cor['17 Pro Max']||{};CONFIG.cor['17 Pro Max']['Azul-profundo']=0.00;
+CONFIG.cor['17 Pro Max']=CONFIG.cor['17 Pro Max']||{};CONFIG.cor['17 Pro Max']['Laranja-cósmico']=0.00;
+CONFIG.cor['17 Pro']=CONFIG.cor['17 Pro']||{};CONFIG.cor['17 Pro']['Prateado']=0.00;
+CONFIG.cor['17 Pro']=CONFIG.cor['17 Pro']||{};CONFIG.cor['17 Pro']['Azul-profundo']=0.00;
+CONFIG.cor['17 Pro']=CONFIG.cor['17 Pro']||{};CONFIG.cor['17 Pro']['Laranja-cósmico']=0.00;
+CONFIG.cor['17']=CONFIG.cor['17']||{};CONFIG.cor['17']['Preto']=0.00;
+CONFIG.cor['17']=CONFIG.cor['17']||{};CONFIG.cor['17']['Branco']=0.00;
+CONFIG.cor['17']=CONFIG.cor['17']||{};CONFIG.cor['17']['Azul-névoa']=100.00;
+CONFIG.cor['17']=CONFIG.cor['17']||{};CONFIG.cor['17']['Sálvia']=100.00;
+CONFIG.cor['17']=CONFIG.cor['17']||{};CONFIG.cor['17']['Lavanda']=50.00;
+CONFIG.cor['16 Pro Max']=CONFIG.cor['16 Pro Max']||{};CONFIG.cor['16 Pro Max']['Titânio preto']=0.00;
+CONFIG.cor['16 Pro Max']=CONFIG.cor['16 Pro Max']||{};CONFIG.cor['16 Pro Max']['Titânio branco']=0.00;
+CONFIG.cor['16 Pro Max']=CONFIG.cor['16 Pro Max']||{};CONFIG.cor['16 Pro Max']['Titânio natural']=0.00;
+CONFIG.cor['16 Pro Max']=CONFIG.cor['16 Pro Max']||{};CONFIG.cor['16 Pro Max']['Titânio-deserto']=0.00;
+CONFIG.cor['16 Pro']=CONFIG.cor['16 Pro']||{};CONFIG.cor['16 Pro']['Titânio preto']=0.00;
+CONFIG.cor['16 Pro']=CONFIG.cor['16 Pro']||{};CONFIG.cor['16 Pro']['Titânio branco']=0.00;
+CONFIG.cor['16 Pro']=CONFIG.cor['16 Pro']||{};CONFIG.cor['16 Pro']['Titânio natural']=0.00;
+CONFIG.cor['16 Pro']=CONFIG.cor['16 Pro']||{};CONFIG.cor['16 Pro']['Titânio-deserto']=0.00;
+CONFIG.cor['16 Plus']=CONFIG.cor['16 Plus']||{};CONFIG.cor['16 Plus']['Preto']=0.00;
+CONFIG.cor['16 Plus']=CONFIG.cor['16 Plus']||{};CONFIG.cor['16 Plus']['Branco']=0.00;
+CONFIG.cor['16 Plus']=CONFIG.cor['16 Plus']||{};CONFIG.cor['16 Plus']['Rosa']=100.00;
+CONFIG.cor['16 Plus']=CONFIG.cor['16 Plus']||{};CONFIG.cor['16 Plus']['Verde-acinzentado']=100.00;
+CONFIG.cor['16 Plus']=CONFIG.cor['16 Plus']||{};CONFIG.cor['16 Plus']['Ultramarino']=100.00;
+CONFIG.cor['16']=CONFIG.cor['16']||{};CONFIG.cor['16']['Preto']=0.00;
+CONFIG.cor['16']=CONFIG.cor['16']||{};CONFIG.cor['16']['Branco']=0.00;
+CONFIG.cor['16']=CONFIG.cor['16']||{};CONFIG.cor['16']['Rosa']=100.00;
+CONFIG.cor['16']=CONFIG.cor['16']||{};CONFIG.cor['16']['Verde-acinzentado']=100.00;
+CONFIG.cor['16']=CONFIG.cor['16']||{};CONFIG.cor['16']['Ultramarino']=100.00;
+CONFIG.cor['15 Pro Max']=CONFIG.cor['15 Pro Max']||{};CONFIG.cor['15 Pro Max']['Titânio natural']=0.00;
+CONFIG.cor['15 Pro Max']=CONFIG.cor['15 Pro Max']||{};CONFIG.cor['15 Pro Max']['Titânio azul']=0.00;
+CONFIG.cor['15 Pro Max']=CONFIG.cor['15 Pro Max']||{};CONFIG.cor['15 Pro Max']['Titânio branco']=0.00;
+CONFIG.cor['15 Pro Max']=CONFIG.cor['15 Pro Max']||{};CONFIG.cor['15 Pro Max']['Titânio preto']=0.00;
+CONFIG.cor['15 Pro']=CONFIG.cor['15 Pro']||{};CONFIG.cor['15 Pro']['Titânio natural']=0.00;
+CONFIG.cor['15 Pro']=CONFIG.cor['15 Pro']||{};CONFIG.cor['15 Pro']['Titânio azul']=0.00;
+CONFIG.cor['15 Pro']=CONFIG.cor['15 Pro']||{};CONFIG.cor['15 Pro']['Titânio branco']=0.00;
+CONFIG.cor['15 Pro']=CONFIG.cor['15 Pro']||{};CONFIG.cor['15 Pro']['Titânio preto']=0.00;
+CONFIG.cor['15 Plus']=CONFIG.cor['15 Plus']||{};CONFIG.cor['15 Plus']['Preto']=0.00;
+CONFIG.cor['15 Plus']=CONFIG.cor['15 Plus']||{};CONFIG.cor['15 Plus']['Azul']=0.00;
+CONFIG.cor['15 Plus']=CONFIG.cor['15 Plus']||{};CONFIG.cor['15 Plus']['Verde']=200.00;
+CONFIG.cor['15 Plus']=CONFIG.cor['15 Plus']||{};CONFIG.cor['15 Plus']['Amarelo']=200.00;
+CONFIG.cor['15 Plus']=CONFIG.cor['15 Plus']||{};CONFIG.cor['15 Plus']['Rosa']=0.00;
+CONFIG.cor['15']=CONFIG.cor['15']||{};CONFIG.cor['15']['Preto']=0.00;
+CONFIG.cor['15']=CONFIG.cor['15']||{};CONFIG.cor['15']['Azul']=0.00;
+CONFIG.cor['15']=CONFIG.cor['15']||{};CONFIG.cor['15']['Verde']=200.00;
+CONFIG.cor['15']=CONFIG.cor['15']||{};CONFIG.cor['15']['Amarelo']=200.00;
+CONFIG.cor['15']=CONFIG.cor['15']||{};CONFIG.cor['15']['Rosa']=0.00;
+CONFIG.cor['14 Pro Max']=CONFIG.cor['14 Pro Max']||{};CONFIG.cor['14 Pro Max']['Preto-espacial']=0.00;
+CONFIG.cor['14 Pro Max']=CONFIG.cor['14 Pro Max']||{};CONFIG.cor['14 Pro Max']['Prateado']=0.00;
+CONFIG.cor['14 Pro Max']=CONFIG.cor['14 Pro Max']||{};CONFIG.cor['14 Pro Max']['Dourado']=0.00;
+CONFIG.cor['14 Pro Max']=CONFIG.cor['14 Pro Max']||{};CONFIG.cor['14 Pro Max']['Roxo-profundo']=0.00;
+CONFIG.cor['14 Pro']=CONFIG.cor['14 Pro']||{};CONFIG.cor['14 Pro']['Preto-espacial']=0.00;
+CONFIG.cor['14 Pro']=CONFIG.cor['14 Pro']||{};CONFIG.cor['14 Pro']['Prateado']=0.00;
+CONFIG.cor['14 Pro']=CONFIG.cor['14 Pro']||{};CONFIG.cor['14 Pro']['Dourado']=0.00;
+CONFIG.cor['14 Pro']=CONFIG.cor['14 Pro']||{};CONFIG.cor['14 Pro']['Roxo-profundo']=0.00;
+CONFIG.cor['14 Plus']=CONFIG.cor['14 Plus']||{};CONFIG.cor['14 Plus']['Meia-noite']=0.00;
+CONFIG.cor['14 Plus']=CONFIG.cor['14 Plus']||{};CONFIG.cor['14 Plus']['Estelar']=0.00;
+CONFIG.cor['14 Plus']=CONFIG.cor['14 Plus']||{};CONFIG.cor['14 Plus']['Azul']=0.00;
+CONFIG.cor['14 Plus']=CONFIG.cor['14 Plus']||{};CONFIG.cor['14 Plus']['Roxo']=0.00;
+CONFIG.cor['14 Plus']=CONFIG.cor['14 Plus']||{};CONFIG.cor['14 Plus']['Amarelo']=200.00;
+CONFIG.cor['14 Plus']=CONFIG.cor['14 Plus']||{};CONFIG.cor['14 Plus']['(PRODUCT)RED']=200.00;
+CONFIG.cor['14']=CONFIG.cor['14']||{};CONFIG.cor['14']['Meia-noite']=0.00;
+CONFIG.cor['14']=CONFIG.cor['14']||{};CONFIG.cor['14']['Estelar']=0.00;
+CONFIG.cor['14']=CONFIG.cor['14']||{};CONFIG.cor['14']['Azul']=0.00;
+CONFIG.cor['14']=CONFIG.cor['14']||{};CONFIG.cor['14']['Roxo']=0.00;
+CONFIG.cor['14']=CONFIG.cor['14']||{};CONFIG.cor['14']['Amarelo']=200.00;
+CONFIG.cor['14']=CONFIG.cor['14']||{};CONFIG.cor['14']['(PRODUCT)RED']=200.00;
+CONFIG.cor['13 Pro Max']=CONFIG.cor['13 Pro Max']||{};CONFIG.cor['13 Pro Max']['Grafite']=0.00;
+CONFIG.cor['13 Pro Max']=CONFIG.cor['13 Pro Max']||{};CONFIG.cor['13 Pro Max']['Prateado']=0.00;
+CONFIG.cor['13 Pro Max']=CONFIG.cor['13 Pro Max']||{};CONFIG.cor['13 Pro Max']['Dourado']=0.00;
+CONFIG.cor['13 Pro Max']=CONFIG.cor['13 Pro Max']||{};CONFIG.cor['13 Pro Max']['Azul-sierra']=0.00;
+CONFIG.cor['13 Pro Max']=CONFIG.cor['13 Pro Max']||{};CONFIG.cor['13 Pro Max']['Verde-alpino']=100.00;
+CONFIG.cor['13 Pro']=CONFIG.cor['13 Pro']||{};CONFIG.cor['13 Pro']['Grafite']=0.00;
+CONFIG.cor['13 Pro']=CONFIG.cor['13 Pro']||{};CONFIG.cor['13 Pro']['Prateado']=0.00;
+CONFIG.cor['13 Pro']=CONFIG.cor['13 Pro']||{};CONFIG.cor['13 Pro']['Dourado']=0.00;
+CONFIG.cor['13 Pro']=CONFIG.cor['13 Pro']||{};CONFIG.cor['13 Pro']['Azul-sierra']=0.00;
+CONFIG.cor['13 Pro']=CONFIG.cor['13 Pro']||{};CONFIG.cor['13 Pro']['Verde-alpino']=100.00;
+CONFIG.cor['13']=CONFIG.cor['13']||{};CONFIG.cor['13']['Meia-noite']=0.00;
+CONFIG.cor['13']=CONFIG.cor['13']||{};CONFIG.cor['13']['Estelar']=0.00;
+CONFIG.cor['13']=CONFIG.cor['13']||{};CONFIG.cor['13']['Azul']=0.00;
+CONFIG.cor['13']=CONFIG.cor['13']||{};CONFIG.cor['13']['Rosa']=0.00;
+CONFIG.cor['13']=CONFIG.cor['13']||{};CONFIG.cor['13']['Verde']=100.00;
+CONFIG.cor['13']=CONFIG.cor['13']||{};CONFIG.cor['13']['(PRODUCT)RED']=100.00;
+const BAT={};
+BAT['18 Pro Max']=600.00;
+BAT['18 Pro']=600.00;
+BAT['17 Pro Max']=600.00;
+BAT['17 Pro']=600.00;
+BAT['17']=400.00;
+BAT['16 Pro Max']=300.00;
+BAT['16 Pro']=300.00;
+BAT['16 Plus']=300.00;
+BAT['16']=300.00;
+BAT['15 Pro Max']=300.00;
+BAT['15 Pro']=300.00;
+BAT['15 Plus']=200.00;
+BAT['15']=200.00;
+BAT['14 Pro Max']=200.00;
+BAT['14 Pro']=200.00;
+BAT['14 Plus']=200.00;
+BAT['14']=200.00;
+BAT['13 Pro Max']=200.00;
+BAT['13 Pro']=200.00;
+BAT['13']=200.00;
+const BASE={};
+BASE['18 Pro Max']=BASE['18 Pro Max']||{};BASE['18 Pro Max']['256']=8400.00;
+// combinação sem preço/margem: iPhone 18 Pro Max 512 GB
+// combinação sem preço/margem: iPhone 18 Pro Max 1024 GB
+// combinação sem preço/margem: iPhone 18 Pro Max 2048 GB
+// combinação sem preço/margem: iPhone 18 Pro 256 GB
+// combinação sem preço/margem: iPhone 18 Pro 512 GB
+// combinação sem preço/margem: iPhone 18 Pro 1024 GB
+// combinação sem preço/margem: iPhone 18 Pro 2048 GB
+BASE['17 Pro Max']=BASE['17 Pro Max']||{};BASE['17 Pro Max']['256']=6800.00;
+BASE['17 Pro Max']=BASE['17 Pro Max']||{};BASE['17 Pro Max']['512']=7500.00;
+BASE['17 Pro Max']=BASE['17 Pro Max']||{};BASE['17 Pro Max']['1024']=7500.00;
+BASE['17 Pro Max']=BASE['17 Pro Max']||{};BASE['17 Pro Max']['2048']=7500.00;
+BASE['17 Pro']=BASE['17 Pro']||{};BASE['17 Pro']['256']=6100.00;
+BASE['17 Pro']=BASE['17 Pro']||{};BASE['17 Pro']['512']=6300.00;
+BASE['17 Pro']=BASE['17 Pro']||{};BASE['17 Pro']['1024']=6300.00;
+BASE['17']=BASE['17']||{};BASE['17']['256']=4400.00;
+BASE['17']=BASE['17']||{};BASE['17']['512']=4900.00;
+BASE['16 Pro Max']=BASE['16 Pro Max']||{};BASE['16 Pro Max']['256']=4900.00;
+BASE['16 Pro Max']=BASE['16 Pro Max']||{};BASE['16 Pro Max']['512']=5300.00;
+BASE['16 Pro Max']=BASE['16 Pro Max']||{};BASE['16 Pro Max']['1024']=5400.00;
+BASE['16 Pro']=BASE['16 Pro']||{};BASE['16 Pro']['128']=4400.00;
+BASE['16 Pro']=BASE['16 Pro']||{};BASE['16 Pro']['256']=4600.00;
+BASE['16 Pro']=BASE['16 Pro']||{};BASE['16 Pro']['512']=4600.00;
+BASE['16 Pro']=BASE['16 Pro']||{};BASE['16 Pro']['1024']=4600.00;
+BASE['16 Plus']=BASE['16 Plus']||{};BASE['16 Plus']['128']=3900.00;
+BASE['16 Plus']=BASE['16 Plus']||{};BASE['16 Plus']['256']=4100.00;
+BASE['16 Plus']=BASE['16 Plus']||{};BASE['16 Plus']['512']=4200.00;
+BASE['16']=BASE['16']||{};BASE['16']['128']=3500.00;
+BASE['16']=BASE['16']||{};BASE['16']['256']=3900.00;
+BASE['16']=BASE['16']||{};BASE['16']['512']=4000.00;
+BASE['15 Pro Max']=BASE['15 Pro Max']||{};BASE['15 Pro Max']['256']=3900.00;
+BASE['15 Pro Max']=BASE['15 Pro Max']||{};BASE['15 Pro Max']['512']=4200.00;
+BASE['15 Pro Max']=BASE['15 Pro Max']||{};BASE['15 Pro Max']['1024']=4300.00;
+BASE['15 Pro']=BASE['15 Pro']||{};BASE['15 Pro']['128']=3500.00;
+BASE['15 Pro']=BASE['15 Pro']||{};BASE['15 Pro']['256']=3700.00;
+BASE['15 Pro']=BASE['15 Pro']||{};BASE['15 Pro']['512']=3800.00;
+BASE['15 Pro']=BASE['15 Pro']||{};BASE['15 Pro']['1024']=3900.00;
+BASE['15 Plus']=BASE['15 Plus']||{};BASE['15 Plus']['128']=2800.00;
+BASE['15 Plus']=BASE['15 Plus']||{};BASE['15 Plus']['256']=3000.00;
+BASE['15 Plus']=BASE['15 Plus']||{};BASE['15 Plus']['512']=3100.00;
+BASE['15']=BASE['15']||{};BASE['15']['128']=2600.00;
+BASE['15']=BASE['15']||{};BASE['15']['256']=2900.00;
+BASE['15']=BASE['15']||{};BASE['15']['512']=3100.00;
+BASE['14 Pro Max']=BASE['14 Pro Max']||{};BASE['14 Pro Max']['128']=3000.00;
+BASE['14 Pro Max']=BASE['14 Pro Max']||{};BASE['14 Pro Max']['256']=3200.00;
+BASE['14 Pro Max']=BASE['14 Pro Max']||{};BASE['14 Pro Max']['512']=3300.00;
+BASE['14 Pro Max']=BASE['14 Pro Max']||{};BASE['14 Pro Max']['1024']=3300.00;
+BASE['14 Pro']=BASE['14 Pro']||{};BASE['14 Pro']['128']=2800.00;
+BASE['14 Pro']=BASE['14 Pro']||{};BASE['14 Pro']['256']=3000.00;
+BASE['14 Pro']=BASE['14 Pro']||{};BASE['14 Pro']['512']=3100.00;
+BASE['14 Pro']=BASE['14 Pro']||{};BASE['14 Pro']['1024']=3100.00;
+BASE['14 Plus']=BASE['14 Plus']||{};BASE['14 Plus']['128']=2100.00;
+BASE['14 Plus']=BASE['14 Plus']||{};BASE['14 Plus']['256']=2300.00;
+BASE['14 Plus']=BASE['14 Plus']||{};BASE['14 Plus']['512']=2400.00;
+BASE['14']=BASE['14']||{};BASE['14']['128']=1900.00;
+BASE['14']=BASE['14']||{};BASE['14']['256']=2100.00;
+BASE['14']=BASE['14']||{};BASE['14']['512']=2200.00;
+BASE['13 Pro Max']=BASE['13 Pro Max']||{};BASE['13 Pro Max']['128']=2500.00;
+BASE['13 Pro Max']=BASE['13 Pro Max']||{};BASE['13 Pro Max']['256']=2700.00;
+BASE['13 Pro Max']=BASE['13 Pro Max']||{};BASE['13 Pro Max']['512']=2800.00;
+BASE['13 Pro Max']=BASE['13 Pro Max']||{};BASE['13 Pro Max']['1024']=2800.00;
+BASE['13 Pro']=BASE['13 Pro']||{};BASE['13 Pro']['128']=2300.00;
+BASE['13 Pro']=BASE['13 Pro']||{};BASE['13 Pro']['256']=2500.00;
+BASE['13 Pro']=BASE['13 Pro']||{};BASE['13 Pro']['512']=2600.00;
+BASE['13 Pro']=BASE['13 Pro']||{};BASE['13 Pro']['1024']=2600.00;
+BASE['13']=BASE['13']||{};BASE['13']['128']=1700.00;
+BASE['13']=BASE['13']||{};BASE['13']['256']=1900.00;
+BASE['13']=BASE['13']||{};BASE['13']['512']=1900.00;
