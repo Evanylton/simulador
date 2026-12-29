@@ -12,12 +12,6 @@ const marcas=a=>[["tela",a.tela],["traseira",a.traseira],["laterais",a.laterais]
 const $=id=>document.getElementById(id);
 const nome=m=>"iPhone "+m;
 const corLabel=c=>c==="(PRODUCT)RED"?"Vermelho":c;
-const loadedImages=new Set();
-function prefetchColors(m){
- for(const url of Object.values(IMG[m]||{}))if(url&&!loadedImages.has(url)){
-  loadedImages.add(url);const image=new Image();image.onerror=()=>loadedImages.delete(url);image.src=url;
- }
-}
 function imageFallback(el){const fallback=el.dataset.fallback;if(fallback&&el.getAttribute("src")!==fallback){el.src=fallback;return}el.onerror=null;el.style.visibility="hidden";el.removeAttribute("src")}
 function imageHTML(a,dimensions=true){
  const path=imgOf(a.modelo,a.cor),fallback=imgOf(a.modelo);
@@ -43,7 +37,7 @@ const manualTech=a=>a.func==="nao"||a.fezReparo==="sim";
 const manualLooks=a=>[a.tela,a.traseira,a.laterais].includes("reparo");
 const boxRequired=a=>!!CONFIG.acessorios[String(a.modelo||"").split(" ")[0]]?.caixa.obrigatoria;
 const boxDenied=a=>boxRequired(a)&&a.caixa==="nao";
-const DONE=[a=>modelDone(a)&&!!a.cor,a=>batteryDone(a)&&funcDone(a)&&repairDone(a),a=>manualLooks(a)||!!(a.tela&&a.traseira&&a.laterais),a=>boxDenied(a)||!!(a.caixa&&a.cabo)];
+const DONE=[a=>modelDone(a)&&(CORES[a.modelo]||[]).includes(a.cor),a=>batteryDone(a)&&funcDone(a)&&repairDone(a),a=>manualLooks(a)||!!(a.tela&&a.traseira&&a.laterais),a=>boxDenied(a)||!!(a.caixa&&a.cabo)];
 const reduced=()=>typeof matchMedia==="function"&&matchMedia("(prefers-reduced-motion: reduce)").matches;
 const isManualStep=(n,a=S.a)=>(n===1&&manualTech(a))||(n===2&&manualLooks(a));
 const validCompleted=n=>S.completed.has(n)&&DONE[n](S.a)&&Array.from({length:n},(_,i)=>i).every(i=>S.completed.has(i)&&DONE[i](S.a)&&!isManualStep(i));
@@ -84,10 +78,10 @@ function pick(k,v){const a=S.a;
  else {
   if(String(a[k])===String(v))return;
   if(k==="modelo"&&a.modelo!==v){
-   if(!temPreco(v,a.arm))a.arm=null;
-   if(!(CORES[v]||[]).includes(a.cor))a.cor=null;
+   // Outro aparelho exige uma avaliação independente, mesmo que algumas opções coincidam.
+   Object.assign(a,NEW());S.completed.clear();S.expanded=false;S.batteryHelp=false;S.blob=null;S.when=null;S.geracao++;
   }
-  a[k]=v;if(k==="modelo")prefetchColors(v);if(k==="func"&&v==="sim")a.defeitos=[];if(k==="fezReparo"&&v==="nao")a.pecas=[];
+  a[k]=v;if(k==="func"&&v==="sim")a.defeitos=[];if(k==="fezReparo"&&v==="nao")a.pecas=[];
  }
  S.completed.delete(S.step);
  draw();
@@ -127,7 +121,7 @@ const OKL="Excelente ou com pequenas marcas de uso";
 const questionCheck=valid=>valid?'<span class="qcheck" role="img" aria-label="Respondida">✓</span>':"";
 const part=(t,k,items)=>`<section class="question conservation" data-group="${k}"><div class="question-title">${t}${questionCheck(items.some(e=>e[0]===S.a[k]))}</div><div class="conservation-options">${items.map(e=>opt(k,e[0],e[0]==="ok"?"Bom estado":e[0]==="fortes"?"Marcas fortes":"Danificada",e[1])).join("")}</div></section>`;
 const group=(key,label,valid,body)=>`<section class="question" data-group="${key}"><div class="question-title">${label}${questionCheck(valid)}</div>${body}</section>`;
-const cores=()=>`<div class="cols">${(CORES[S.a.modelo]||[]).map(c=>`<button class="cc${S.a.cor===c?" on":""}" data-choice="cor:${c}" aria-pressed="${S.a.cor===c}" onclick="pick('cor','${c}')"><span class="dot" style="background:${H[c]}"></span><small>${corLabel(c)}</small></button>`).join("")}</div>`;
+const cores=()=>`<div class="cols">${(CORES[S.a.modelo]||[]).map(c=>`<button class="cc${S.a.cor===c?" on":""}" data-choice="cor:${c}" aria-pressed="${S.a.cor===c}" onclick="pick('cor','${c}')"><span class="dot" style="background:${colorHex(S.a.modelo,c)}"></span><small>${corLabel(c)}</small></button>`).join("")}</div>`;
 const escapeAttr=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const batteryError=v=>v!==""&&!batteryValid(v);
 function batteryField(){
@@ -228,7 +222,7 @@ async function makeNonFinancialImg(a,when,r){
  // Small hand-drawn icon equivalent to the UI outline.
  ops.push(x=>{x.save();x.translate(P+28,pillY+18);x.strokeStyle="#8a5b12";x.lineWidth=3;x.lineJoin="round";x.lineCap="round";x.beginPath();if(d.noBox){x.moveTo(0,8);x.lineTo(16,0);x.lineTo(32,8);x.lineTo(32,25);x.lineTo(16,33);x.lineTo(0,25);x.closePath();x.moveTo(0,8);x.lineTo(16,16);x.lineTo(32,8);x.moveTo(16,16);x.lineTo(16,33)}else{if(x.roundRect)x.roundRect(0,0,20,32,4);else x.rect(0,0,20,32);x.moveTo(8,26);x.lineTo(13,26);x.moveTo(28,18);x.arc(22,18,6,0,Math.PI*2);x.moveTo(26,22);x.lineTo(33,29)}x.stroke();x.restore()});
  line(d.status,30,700,"#805611","left",P+82,y+14);y+=92;
- let img=await loadPhoneImage(imgOf(a.modelo,a.cor));if(!img)img=await loadPhoneImage(imgOf(a.modelo));
+ const im=imgOf(a.modelo,a.cor),fallback=imgOf(a.modelo);let img=await loadPhoneImage(im);if(!img&&fallback!==im)img=await loadPhoneImage(fallback);
  if(img){const ph=275,w=img.width/img.height*ph,py=y;ops.push(x=>x.drawImage(img,(CW-w)/2,py,w,ph));y+=ph+26;}
  text(d.title,47,700,"#1d1d1f");y+=12;
  text(d.description,29,400,"#6e6e73");y+=14;
