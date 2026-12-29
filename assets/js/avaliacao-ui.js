@@ -20,7 +20,7 @@ function imageHTML(a,dimensions=true){
 function loadPhoneImage(path){if(!path)return Promise.resolve(null);return new Promise(z=>{const i=new Image();i.crossOrigin="anonymous";i.onload=()=>z(i);i.onerror=()=>z(null);i.src=path})}
 
 const armFmt=g=>+g>=1024?(+g/1024)+" TB":g+" GB";
-const temPreco=(m,g)=>Number.isFinite((BASE[m]||{})[g])&&Number.isFinite(BAT[m]);
+const temPreco=(m,g)=>!!parametrosComerciais(m,g);
 const temAvaliacao=m=>(CAPACIDADES[m]||[]).some(g=>temPreco(m,g));
 function phone(c,pro){const f=H[c]||"#d2d2d7",l=pro?'<circle cx="19" cy="17" r="4.5"/><circle cx="31" cy="17" r="4.5"/><circle cx="25" cy="28" r="4.5"/>':'<circle cx="19" cy="17" r="4.5"/><circle cx="31" cy="26" r="4.5"/>';
  return `<svg class="ph" viewBox="0 0 50 96"><rect x="1" y="1" width="48" height="94" rx="10" fill="${f}" stroke="#8e8e93" stroke-opacity=".5"/><rect x="11" y="9" width="28" height="${pro?26:24}" rx="7" fill="#000" fill-opacity=".14"/><g fill="#1d1d1f" fill-opacity=".75" transform="translate(0,-2)">${l}</g></svg>`}
@@ -35,7 +35,7 @@ const funcDone=a=>a.func==="sim"||(a.func==="nao"&&a.defeitos.length>0);
 const repairDone=a=>a.fezReparo==="nao"||(a.fezReparo==="sim"&&a.pecas.length>0);
 const manualTech=a=>a.func==="nao"||a.fezReparo==="sim";
 const manualLooks=a=>[a.tela,a.traseira,a.laterais].includes("reparo");
-const boxRequired=a=>!!CONFIG.acessorios[String(a.modelo||"").split(" ")[0]]?.caixa.obrigatoria;
+const boxRequired=a=>configuracaoComercial()?.acessorios?.[geracaoModelo(a.modelo)]?.caixa?.obrigatoria===true;
 const boxDenied=a=>boxRequired(a)&&a.caixa==="nao";
 const DONE=[a=>modelDone(a)&&(CORES[a.modelo]||[]).includes(a.cor),a=>batteryDone(a)&&funcDone(a)&&repairDone(a),a=>manualLooks(a)||!!(a.tela&&a.traseira&&a.laterais),a=>boxDenied(a)||!!(a.caixa&&a.cabo)];
 const reduced=()=>typeof matchMedia==="function"&&matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -165,7 +165,7 @@ ${a.modelo?group("cor","Cor do aparelho",!!a.cor,cores()):""}</div>`},
 ()=>`<h1>Acessórios originais</h1><div class="question-surface">${group("caixa",smallIcon("box")+" Caixa original",!!S.a.caixa,`<p class="question-prompt">Possui a caixa original do aparelho?</p>${boxRequired(S.a)?notice(boxNotice):""}<div class="segments">${opt("caixa","sim","Sim, possuo.")}${opt("caixa","nao","Não possuo.")}</div>`)}${group("cabo",smallIcon("cable")+" Cabo original",!!S.a.cabo,`<p class="question-prompt">Possui o cabo original do aparelho?</p><div class="segments">${opt("cabo","sim","Sim, possuo.")}${opt("cabo","nao","Não possuo.")}</div>`)}</div>`];
 const quando=d=>{d=d||new Date();const z=n=>String(n).padStart(2,"0");return z(d.getDate())+"/"+z(d.getMonth()+1)+"/"+d.getFullYear()+" às "+z(d.getHours())+":"+z(d.getMinutes())};
 function fatores(a,r){const m=marcas(a),acc=a.caixa==="sim"&&a.cabo==="sim"?"Caixa e cabo originais":a.caixa==="sim"?"Caixa original, sem cabo original":a.cabo==="sim"?"Cabo original, sem caixa original":"Sem caixa e sem cabo originais";
- return [a.orig==="outra"?"Bateria substituída em outra assistência":r.bat>0?"Bateria original Apple em ótima saúde":r.bat<0?"Bateria com saúde baixa":"Bateria com saúde dentro do esperado",m.length?"Marcas de uso forte ou aparente: "+lista(m):"Aparelho em bom estado de conservação",acc]}
+ return [a.orig==="outra"?"Bateria substituída em outra assistência":a.orig==="orig"?(r.bat>0?"Bateria original Apple com valorização":r.bat<0?"Bateria original Apple com ajuste pela saúde":"Bateria original Apple, sem ajuste pela saúde"):r.bat<0?"Bateria com saúde baixa":"Bateria substituída na My Fix, sem ajuste pela saúde",m.length?"Marcas de uso forte ou aparente: "+lista(m):"Aparelho em bom estado de conservação",acc]}
 // gera a imagem (PNG) do resultado, desenhada em canvas, sem bibliotecas externas
 async function makeImg(){
  const a={...S.a},when=S.when,r=avaliar(a);if(!["ok","presencial","inelegivel"].includes(r.s))return null;
